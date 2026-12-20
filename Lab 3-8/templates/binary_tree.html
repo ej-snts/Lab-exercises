@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Binary Tree{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('works') }}">&larr; Back to works</a>
+<h1>Binary Tree</h1>
+<p class="lead">Each node has at most two children. Smaller values go to the left and bigger values go to the right. Use the controls below to change the tree and watch it update.</p>
+
+{% with msgs = get_flashed_messages(with_categories=true) %}
+  {% for category, text in msgs %}<p class="msg {{ category }}" role="status">{{ text }}</p>{% endfor %}
+{% endwith %}
+
+<div class="tree-box">
+  {% if nodes %}
+    {% set dx = 64 %}{% set dy = 76 %}
+    {% set width = size * dx %}{% set height = (levels - 1) * dy + 56 %}
+    <svg class="tree-svg" viewBox="0 0 {{ width }} {{ height }}" width="{{ width }}" height="{{ height }}"
+         style="min-width: {{ [width, 560]|min }}px" role="img" aria-label="Binary tree with {{ size }} nodes and {{ levels }} levels. The root is {{ root }}.">
+      {% for n in nodes if n.parent_col is not none %}
+      <line class="tree-line" x1="{{ n.parent_col * dx + dx // 2 }}" y1="{{ n.parent_row * dy + 28 }}"
+            x2="{{ n.col * dx + dx // 2 }}" y2="{{ n.row * dy + 28 }}"/>
+      {% endfor %}
+      {% for n in nodes %}
+      <g class="tree-node">
+        <rect x="{{ n.col * dx + dx // 2 - 26 }}" y="{{ n.row * dy + 8 }}" width="52" height="40" rx="14"/>
+        <text x="{{ n.col * dx + dx // 2 }}" y="{{ n.row * dy + 28 }}">{{ n.data }}</text>
+      </g>
+      {% endfor %}
+    </svg>
+  {% else %}
+    <span class="node none">empty</span>
+  {% endif %}
+</div>
+<p class="tree-size">Root: {{ root if root is not none else 'None' }} &middot; Size: {{ size }} &middot; Levels: {{ levels }}</p>
+
+<div class="ops">
+  <form method="post" class="op">
+    <h2>Insert</h2>
+    <input name="value" inputmode="numeric" placeholder="Whole number" aria-label="Value to insert" required>
+    <button class="pill" name="action" value="insert">Insert</button>
+  </form>
+
+  <form method="post" class="op">
+    <h2>Search</h2>
+    <input name="value" inputmode="numeric" placeholder="Whole number" aria-label="Value to search for" required>
+    <button class="pill" name="action" value="search">Search</button>
+  </form>
+
+  <form method="post" class="op">
+    <h2>Delete</h2>
+    <input name="value" inputmode="numeric" placeholder="Whole number" aria-label="Value to delete" required>
+    <button class="pill" name="action" value="delete">Delete</button>
+  </form>
+</div>
+
+<form method="post" class="reset">
+  <button class="pill" name="action" value="clear">Clear tree</button>
+</form>
+
+<h2 class="tree-heading">Traversals</h2>
+<table class="steps traversals">
+  <thead><tr><th>Traversal</th><th>Order</th></tr></thead>
+  <tbody>
+  {% for name, how, order in traversals %}
+    <tr><td>{{ name }}<small>{{ how }}</small></td><td>{{ order|join(', ') or '(empty)' }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
